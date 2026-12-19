@@ -77,3 +77,17 @@ header{min-height:58px}
 main.main{position:absolute;top:0;left:244px;right:0;margin:0;min-height:100vh;padding:35px 4.2vw 20px}
 @media(max-width:1050px){main.main{left:200px}}
 @media(max-width:700px){main.main{position:relative;top:auto;left:auto;right:auto;margin:0;min-height:calc(100vh - 90px);padding:18px 13px}}
+
+/* Guarded multi-agent report */
+.agent-report{margin:18px 0;border-color:#635bb5;background:linear-gradient(135deg,#121b31,#151d36)}
+.agent-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:16px 0}
+.agent-card{display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid #2a3650;border-radius:11px;background:#0e1729;min-height:118px}
+.agent-index{font-size:10px;letter-spacing:1px;color:#9b92ff;font-weight:800}
+.agent-card b{display:block;font-size:12px;color:#eef1ff}.agent-card small{display:block;margin-top:5px;color:#95a4c0;font-size:11px;line-height:1.45}
+.agent-done,.agent-wait{font-size:9px;letter-spacing:.7px;font-weight:800;color:#57d6ad}.agent-wait{color:#f2bd68}
+.agent-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:1px solid #29344d;padding-top:14px}
+.agent-columns h4{font-size:12px;color:#a9a4ff;text-transform:uppercase;letter-spacing:.7px;margin:8px 0}
+.agent-columns p,.agent-columns li{font-size:12px;color:#b7c2d8;line-height:1.65}.agent-columns ol,.agent-columns ul{padding-left:19px}
+.agent-footer{border-top:1px solid #29344d;padding-top:12px;margin-top:12px;color:#64d9b5;font-size:10px;letter-spacing:.6px;text-transform:uppercase}
+.theme-light .agent-report{background:#fff;border-color:#c9c5f0}.theme-light .agent-card{background:#f5f6ff;border-color:#dfe2f4}.theme-light .agent-card b{color:#1e2a43}.theme-light .agent-card small,.theme-light .agent-columns p,.theme-light .agent-columns li{color:#53627d}.theme-light .agent-columns{border-color:#e0e4ef}.theme-light .agent-footer{border-color:#e0e4ef}
+@media(max-width:900px){.agent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.agent-columns{grid-template-columns:1fr}}
