@@ -7,6 +7,9 @@ a purchase. Real-world procurement research is not fabricated.
 from __future__ import annotations
 import json
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 import re
 from typing import Any
 
