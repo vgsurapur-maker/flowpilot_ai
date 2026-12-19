@@ -69,8 +69,13 @@ def evaluate_policy(data):
 
 def audit(db, workflow_id, action, actor, detail=""):
     db.add(AuditEvent(workflow_id=workflow_id, action=action, actor=actor, detail=detail))
+def iso_utc(value):
+    if value is None: return None
+    if value.tzinfo is None: value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
 def serialize(w):
-    return {"id":w.id,"title":w.title,"department":w.department,"item":w.item,"quantity":w.quantity,"budget":w.budget,"status":w.status,"policy_status":w.policy_status,"policy_reason":w.policy_reason,"created_at":w.created_at.isoformat()}
+    return {"id":w.id,"title":w.title,"department":w.department,"item":w.item,"quantity":w.quantity,"budget":w.budget,"status":w.status,"policy_status":w.policy_status,"policy_reason":w.policy_reason,"created_at":iso_utc(w.created_at)}
 
 @app.get("/api/health")
 def health(): return {"status":"ok","service":"FlowPilot AI"}
@@ -107,7 +112,7 @@ def get_workflow(workflow_id:str):
         w=db.get(Workflow,workflow_id)
         if not w: raise HTTPException(404,"Workflow not found")
         events=db.query(AuditEvent).filter_by(workflow_id=workflow_id).order_by(AuditEvent.created_at).all()
-        return {"workflow":serialize(w),"audit":[{"action":e.action,"actor":e.actor,"detail":e.detail,"created_at":e.created_at.isoformat()} for e in events]}
+        return {"workflow":serialize(w),"audit":[{"action":e.action,"actor":e.actor,"detail":e.detail,"created_at":iso_utc(e.created_at)} for e in events]}
     finally: db.close()
 @app.post("/api/workflows/{workflow_id}/approve")
 def approve(workflow_id:str, decision:DecisionIn):
