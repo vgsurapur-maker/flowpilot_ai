@@ -2,7 +2,7 @@
 
 **Autonomous Business Workflow Intelligence Platform**
 
-FlowPilot AI turns natural-language business requests into governed, traceable workflows. It combines AI-assisted request interpretation with deterministic policy checks, human approval gates, simulated execution, and an audit trail.
+FlowPilot AI turns natural-language business requests into governed, traceable workflows. It combines structured natural-language parsing (deterministic in this MVP) with deterministic policy checks, human approval gates, simulated execution, and an audit trail. A live LLM provider is not yet connected.
 
 > Hackathon MVP: procurement workflow automation. All purchasing actions are simulated; the application does not place real orders or move money.
 
@@ -125,7 +125,7 @@ Create the workflow, inspect the policy result, approve it, and run the simulate
 
 ## Project status
 
-This repository contains a hackathon MVP foundation. Validate it locally, add screenshots from the running application, and document your team's actual contributions before submission.
+This repository contains a functional hackathon MVP foundation. The request parser is deterministic rather than a live LLM integration. Validate it locally, add screenshots from the running application, and document your team's actual contributions before submission.
 
 ## Team
 
