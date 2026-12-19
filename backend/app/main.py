@@ -4,6 +4,7 @@ import json, re, uuid
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from .agent_engine import run_agent_pipeline
 from sqlalchemy import create_engine, Column, String, Integer, Float, DateTime, Text
 from sqlalchemy.orm import declarative_base, sessionmaker
 
@@ -86,11 +87,21 @@ def overview():
         rows=db.query(Workflow).all()
         return {"total":len(rows),"pending":sum(x.status=="PENDING_APPROVAL" for x in rows),"approved":sum(x.status=="APPROVED" for x in rows),"executed":sum(x.status=="EXECUTED" for x in rows),"rejected":sum(x.status=="REJECTED" for x in rows),"total_budget":sum(x.budget for x in rows)}
     finally: db.close()
+@app.post("/api/agents/analyze")
+def analyze_agents(payload: RequestIn):
+    result = run_agent_pipeline(payload.text, evaluate_policy)
+    if result["extraction"]["budget"] <= 0:
+        raise HTTPException(422, "Please include a clear budget, for example INR 750000.")
+    return result
+
 @app.post("/api/requests")
 def create_request(payload: RequestIn):
-    try: data=parse_request(payload.text)
-    except ValueError as exc: raise HTTPException(422,str(exc))
-    policy_status,reason=evaluate_policy(data)
+    agent_run = run_agent_pipeline(payload.text, evaluate_policy)
+    data = agent_run["extraction"]
+    if data["budget"] <= 0:
+        raise HTTPException(422, "Please include a clear budget, for example INR 750000.")
+    policy_status = agent_run["policy"]["status"]
+    reason = agent_run["policy"]["reason"]
     db=SessionLocal()
     try:
         w=Workflow(title=f"{data['quantity']} × {data['item']}",department=data["department"],item=data["item"],quantity=data["quantity"],budget=data["budget"],status="PENDING_APPROVAL",policy_status=policy_status,policy_reason=reason)
@@ -98,7 +109,7 @@ def create_request(payload: RequestIn):
         audit(db,w.id,"REQUEST_CREATED","Request parser",payload.text)
         audit(db,w.id,"POLICY_EVALUATED","Policy engine",reason)
         db.commit(); db.refresh(w)
-        return {"workflow":serialize(w),"extraction":data,"policy":{"status":policy_status,"reason":reason}}
+        return {"workflow":serialize(w),"extraction":data,"policy":{"status":policy_status,"reason":reason},"agent_run":agent_run}
     finally: db.close()
 @app.get("/api/workflows")
 def list_workflows():
