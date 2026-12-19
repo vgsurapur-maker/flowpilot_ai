@@ -2,7 +2,7 @@
 
 **Autonomous Business Workflow Intelligence Platform**
 
-FlowPilot AI turns natural-language business requests into governed, traceable workflows. It combines structured natural-language parsing (deterministic in this MVP) with deterministic policy checks, human approval gates, simulated execution, and an audit trail. A live LLM provider is not yet connected.
+FlowPilot AI turns natural-language business requests into governed, traceable workflows. It combines Gemini-assisted request understanding and planning with deterministic policy checks, human approval gates, simulated execution, and an audit trail. If Gemini credentials or network access are unavailable, the deterministic parser keeps the demo operational.
 
 > Hackathon MVP: procurement workflow automation. All purchasing actions are simulated; the application does not place real orders or move money.
 
@@ -21,7 +21,7 @@ Business requests often arrive as unstructured messages and then move between te
 ## Core capabilities
 
 - Natural-language procurement request intake.
-- Structured request extraction with a deterministic fallback.
+- Gemini-assisted request extraction, planning, risk identification, and recommendation.\n- Deterministic parser fallback when Gemini is not configured or unavailable.\n- Agent execution report with provider status, plan, risks, missing information, and policy result.
 - Policy checks for budget thresholds and required approvals.
 - Human-in-the-loop approve/reject flow.
 - Simulated purchase-order execution.
@@ -37,7 +37,7 @@ React + Vite dashboard
         v
 FastAPI REST API
         |
-        +--> Request parser (AI-ready, deterministic fallback)
+        +--> Guarded agent orchestrator (Gemini + deterministic fallback)\n        |       +--> Intake / planning / risk roles\n        |       +--> Deterministic policy gate
         +--> Policy engine (deterministic rules)
         +--> Workflow engine
         +--> Approval service
@@ -52,7 +52,7 @@ SQLite database + audit events
 - Frontend: React, Vite, plain CSS
 - Backend: Python, FastAPI, Pydantic, SQLAlchemy
 - Database: SQLite for a zero-configuration hackathon demo
-- Tests: pytest
+- AI: Google Gemini via the `google-genai` SDK\n- Tests: pytest
 
 ## Quick start
 
@@ -107,7 +107,7 @@ Create the workflow, inspect the policy result, approve it, and run the simulate
 |---|---|---|
 | GET | `/api/health` | Health check |
 | GET | `/api/overview` | Dashboard metrics |
-| POST | `/api/requests` | Parse and create a request/workflow |
+| POST | `/api/agents/analyze` | Run guarded multi-agent analysis without creating a workflow |\n| POST | `/api/requests` | Run agent analysis and create a governed workflow |
 | GET | `/api/workflows` | List workflows |
 | GET | `/api/workflows/{id}` | Workflow details |
 | POST | `/api/workflows/{id}/approve` | Approve a pending workflow |
@@ -115,7 +115,7 @@ Create the workflow, inspect the policy result, approve it, and run the simulate
 | POST | `/api/workflows/{id}/execute` | Run simulated execution |
 | GET | `/api/audit` | Audit events |
 
-## Security and responsible automation
+## Gemini setup\n\n1. Copy `backend/.env.example` to `backend/.env`.\n2. Set `GEMINI_API_KEY` to your own key from Google AI Studio.\n3. Optionally set `GEMINI_MODEL` (default: `gemini-2.5-flash`).\n4. Restart the backend. The dashboard report shows whether Gemini or deterministic fallback was used.\n\nNever commit `backend/.env`; it is intended to remain local. Do not paste the key into GitHub, chat, screenshots, or source code.\n\n## Agent design and safeguards\n\nThe orchestration layer coordinates intake, planning, risk, policy, and approval-gate roles. Gemini provides language understanding and planning in one model request; this is an orchestrated multi-role pipeline, not five independent model calls. The deterministic Python policy engine is authoritative. Agents cannot approve requests or perform purchases. Vendor research is explicitly marked unavailable until a verified source is integrated; the system does not invent vendors, quotations, inventory, or savings. Execution remains simulation-only and requires human approval.\n\n## Security and responsible automation
 
 - AI output is advisory; policy enforcement is deterministic backend logic.
 - Approval is a separate human action.
@@ -125,7 +125,7 @@ Create the workflow, inspect the policy result, approve it, and run the simulate
 
 ## Project status
 
-This repository contains a functional hackathon MVP foundation. The request parser is deterministic rather than a live LLM integration. Validate it locally, add screenshots from the running application, and document your team's actual contributions before submission.
+This repository contains a functional hackathon MVP foundation. Gemini integration is optional and requires a locally configured API key. Without it, deterministic fallback is used. Validate it locally, add screenshots from the running application, and document your team's actual contributions before submission.
 
 ## Team
 
