@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from 'react';
 import {Activity,ArrowDownToLine,ArrowUpRight,BarChart3,BrainCircuit,Check,CheckCircle2,Clock3,Cpu,FileCheck2,GitBranch,LayoutDashboard,Moon,Play,Plus,RefreshCw,ShieldCheck,Sparkles,Sun,Workflow as WorkflowIcon,XCircle} from 'lucide-react';
-const API='/api';
+const API=(import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n||0);
 const fmtDate=v=>{if(!v)return 'Date unavailable';const d=new Date(v);return Number.isNaN(d.getTime())?'Date unavailable':new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(d)};
 
