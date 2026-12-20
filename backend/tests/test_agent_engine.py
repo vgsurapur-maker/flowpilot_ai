@@ -1,4 +1,4 @@
-from app.agent_engine import run_agent_pipeline, test_gemini_connection
+from app.agent_engine import run_agent_pipeline, test_gemini_connection as gemini_connection_status
 
 
 def test_pipeline_fallback_keeps_human_approval(monkeypatch):
@@ -28,7 +28,7 @@ def test_pipeline_does_not_claim_vendor_research_without_connector(monkeypatch):
 
 def test_gemini_health_reports_unconfigured_without_leaking_key(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    result = test_gemini_connection()
+    result = gemini_connection_status()
     assert result["configured"] is False
     assert result["connected"] is False
     assert "GEMINI_API_KEY" in result["message"]
