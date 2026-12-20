@@ -267,7 +267,8 @@ def download_purchase_order(workflow_id: str):
                       Paragraph(escape(w.policy_reason or "").replace("₹", "INR "), styles["BodyText"]),
                       Spacer(1, 6*mm), Paragraph("Approval and audit record", styles["Heading3"])])
         for event in events:
-            story.extend([Paragraph(escape("{} · {} · {}".format(event.action.replace("_", " "), event.actor, event.detail)), styles["SubtleFP"]), Spacer(1, 2*mm)])
+            event_detail = (event.detail or "").replace("₹", "INR ")
+            story.extend([Paragraph(escape("{} · {} · {}".format(event.action.replace("_", " "), event.actor, event_detail)), styles["SubtleFP"]), Spacer(1, 2*mm)])
         story.extend([Spacer(1, 8*mm), Paragraph("Demonstration artifact only. This is not a vendor order, invoice, or commitment to purchase.", styles["SubtleFP"])])
         doc.build(story); buffer.seek(0)
         filename = "FlowPilot-PO-FP-{}.pdf".format(w.id[:8].upper())
